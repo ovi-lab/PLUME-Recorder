@@ -49,9 +49,53 @@ namespace PLUME.Base.Module.Unity.Input
             if (!_ctx.IsRecording)
                 return;
 
+            var action = context.action;
+            if (action == null)
+            {
+                Debug.LogWarning("OnActionPerformed: context.action is null");
+
+                var emptyInputActionSample = new Sample.Unity.InputAction
+                {
+                    Name = "(EmptyAction)"
+                };
+                emptyInputActionSample.Type = Sample.Unity.InputActionType.Value;
+                _ctx.CurrentRecord.RecordTimestampedManagedSample(emptyInputActionSample);
+                return;
+            }
+
+            // Get map name safely
+            string mapName;
+            var map = action.actionMap;
+            if (map == null)
+            {
+                mapName = "(NoActionMap)";
+            }
+            else
+            {
+                if (map.name == null || map.name.Length == 0)
+                {
+                    mapName = "(UnnamedActionMap)";
+                }
+                else
+                {
+                    mapName = map.name;
+                }
+            }
+
+            // Get action name safely
+            string actionName;
+            if (action.name == null || action.name.Length == 0)
+            {
+                actionName = "(UnnamedAction)";
+            }
+            else
+            {
+                actionName = action.name;
+            }
+
             var inputActionSample = new Sample.Unity.InputAction
             {
-                Name = context.action.actionMap.name + '/' + context.action.name
+                Name = mapName + '/' + actionName
             };
             inputActionSample.BindingPaths.AddRange(context.action.bindings.Select(b => b.path));
 
